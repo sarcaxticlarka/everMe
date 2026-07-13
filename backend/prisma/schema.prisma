@@ -1,0 +1,139 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id                 String             @id @default(uuid())
+  email              String             @unique
+  password           String
+  username           String             @unique
+  profilePhoto       String?
+  aiName             String             @default("Clone")
+  createdAt          DateTime           @default(now())
+  profile            Profile?
+  personalitySliders PersonalitySlider?
+  communicationStyle CommunicationStyle?
+  memories           Memory[]
+  relationships      Relationship[]
+  knowledgeDocs      KnowledgeDocument[]
+  chatSessions       ChatSession[]
+}
+
+model Profile {
+  id          String   @id @default(uuid())
+  userId      String   @unique
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  nickname    String?
+  age         Int?
+  occupation  String?
+  education   String?
+  religion    String?
+  gender      String?
+  pronouns    String?
+  location    String?
+  timezone    String?
+  birthday    String?
+  relationshipStatus String?
+  bio         String?
+}
+
+model PersonalitySlider {
+  id                   String @id @default(uuid())
+  userId               String @unique
+  user                 User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  empathy              Int    @default(50)
+  confidence           Int    @default(50)
+  patience             Int    @default(50)
+  humor                Int    @default(50)
+  sarcasm              Int    @default(50)
+  creativity           Int    @default(50)
+  curiosity            Int    @default(50)
+  kindness             Int    @default(50)
+  optimism             Int    @default(50)
+  leadership           Int    @default(50)
+  introvertExtrovert   Int    @default(50)
+  emotionalIntelligence Int   @default(50)
+}
+
+model CommunicationStyle {
+  id             String  @id @default(uuid())
+  userId         String  @unique
+  user           User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  professional   Int     @default(50)
+  funny          Int     @default(50)
+  genz           Int     @default(0) // 0 or 100 representing toggle/percentage
+  formal         Int     @default(50)
+  friendly       Int     @default(50)
+  minimal        Int     @default(50)
+  talkative      Int     @default(50)
+  emojiFrequency Int     @default(30) // percentage slider
+  capitalization String  @default("normal") // normal, lower, allcaps
+  shortReplies   Boolean @default(false)
+  voiceTone      String  @default("warm")
+  signatureEmoji String  @default("🧠")
+}
+
+model Memory {
+  id          String   @id @default(uuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title       String
+  description String
+  year        Int
+  importance  Int      @default(50)
+  confidence  Int      @default(90)
+  emotion     String   @default("neutral") // happy, sad, excited, neutral
+  category    String   @default("Life Event") // Life Event, Achievement, Failure, Travel, Project, Idea
+  date        String?
+  location    String?
+  privacy     String   @default("Private") // Private, Public, Friends, Family
+  isLocked    Boolean  @default(false)
+  isPinned    Boolean  @default(false)
+  createdAt   DateTime @default(now())
+}
+
+model Relationship {
+  id           String @id @default(uuid())
+  userId       String
+  user         User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name         String
+  relationType String // Mother, Brother, Girlfriend, Best Friend, Boss, Colleague, Neighbor
+  notes        String @default("")
+}
+
+model KnowledgeDocument {
+  id          String   @id @default(uuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title       String
+  description String?
+  fileType    String   @default("text") // text, pdf, markdown, docx
+  contentText String
+  tags        String   @default("") // comma separated values
+  createdAt   DateTime @default(now())
+}
+
+model ChatSession {
+  id        String        @id @default(uuid())
+  userId    String
+  user      User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String        @default("Chat with Clone")
+  createdAt DateTime      @default(now())
+  messages  ChatMessage[]
+}
+
+model ChatMessage {
+  id            String      @id @default(uuid())
+  chatSessionId String
+  chatSession   ChatSession @relation(fields: [chatSessionId], references: [id], onDelete: Cascade)
+  role          String      @default("user") // user, clone
+  content       String
+  confidence    Int         @default(100)
+  explanation   String?     // explain which memories were referenced
+  createdAt     DateTime    @default(now())
+}
